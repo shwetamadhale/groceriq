@@ -37,8 +37,8 @@ export function guessCategory(name: string): Category {
     .toLowerCase()
     .split(/[^a-z]+/)
     .filter(Boolean)
-    .flatMap((t) => [t, t.replace(/(es|s)$/, "")]); // "tomatoes" -> "tomato"
-
+    .flatMap((t) => [t, t.replace(/s$/, ""), t.replace(/es$/, "")]); // "tomatoes" -> "tomato", "spices" -> "spice"
+    
   for (const [category, keywords] of RULES) {
     if (tokens.some((t) => keywords.includes(t))) return category;
   }
