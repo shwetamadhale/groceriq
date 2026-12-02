@@ -13,7 +13,7 @@ export async function suggestMeals(userId: string, opts: SuggestRequest) {
     prisma.preference.findUnique({ where: { userId } }),
     prisma.budget.findUnique({ where: { userId_month: { userId, month } } }),
     prisma.pantryItem.findMany({
-      where: { userId },
+      where: { userId, state: "ACTIVE" },
       orderBy: { expiryDate: { sort: "asc", nulls: "last" } },
       take: 60,
     }),

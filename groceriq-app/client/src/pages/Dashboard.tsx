@@ -45,6 +45,18 @@ export default function Dashboard() {
     }
   }
 
+
+    async function consume(item: PantryItem, outcome: "USED" | "WASTED") {
+    setActionError(null);
+    try {
+      await api(`/pantry/${item.id}/consume`, { method: "POST", body: { outcome } });
+      if (items.length === 1 && page > 1) setPage((p) => p - 1);
+      else reload();
+    } catch (err) {
+      setActionError(describeError(err));
+    }
+  }
+
   function handleSaved() {
     setDialog(null);
     reload();
@@ -169,6 +181,21 @@ export default function Dashboard() {
                     aria-label={`Delete ${item.name}`}
                     onClick={() => remove(item)}
                   >
+
+                                      <button
+                    className="link-btn"
+                    aria-label={`Mark ${item.name} as used`}
+                    onClick={() => consume(item, "USED")}
+                  >
+                    Used
+                  </button>
+                  <button
+                    className="link-btn"
+                    aria-label={`Mark ${item.name} as wasted`}
+                    onClick={() => consume(item, "WASTED")}
+                  >
+                    Wasted
+                  </button>
                     Delete
                   </button>
                 </div>

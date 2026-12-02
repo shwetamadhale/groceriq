@@ -81,3 +81,22 @@ export type ShoppingList = {
   items: ShoppingListItem[];
   estimatedTotal: number;
 };
+
+
+
+export type InsightsData = {
+  month: string;
+  budget: number | null;
+  spent: number;
+  remaining: number | null;
+  monthly: { month: string; spent: number; budget: number | null }[];
+  byCategory: { category: string; amount: number }[];
+  waste: {
+    used: number;
+    wasted: number;
+    usedValue: number;
+    wastedValue: number;
+    rate: number | null;
+  };
+  pantry: { active: number; expiringSoon: number };
+};

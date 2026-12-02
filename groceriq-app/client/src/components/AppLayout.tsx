@@ -22,6 +22,7 @@ export default function AppLayout() {
         </NavLink>
         <NavLink to="/app/meals">Meals</NavLink>
         <NavLink to="/app/shopping">Shopping</NavLink>
+        <NavLink to="/app/insights">Insights</NavLink>
       </nav>
 
       <Outlet />

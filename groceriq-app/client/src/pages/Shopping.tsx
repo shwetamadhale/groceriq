@@ -7,6 +7,9 @@ import { formatAmount } from "../lib/format";
 export default function Shopping() {
   const [lists, setLists] = useState<ShoppingList[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [version, setVersion] = useState(0);
+  const [receiving, setReceiving] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -22,7 +25,7 @@ export default function Shopping() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [version]);
 
   function setChecked(listId: string, itemId: string, checked: boolean) {
     setLists(
@@ -39,6 +42,7 @@ export default function Shopping() {
   // Optimistic update: tick it right away, undo if the server says no
   async function toggle(listId: string, itemId: string, checked: boolean) {
     setError(null);
+    setNotice(null);
     setChecked(listId, itemId, checked);
     try {
       await api(`/shopping-lists/items/${itemId}`, { method: "PATCH", body: { checked } });
@@ -48,9 +52,32 @@ export default function Shopping() {
     }
   }
 
+  async function receive(list: ShoppingList) {
+    setError(null);
+    setNotice(null);
+    setReceiving(list.id);
+    try {
+      const r = await api<{ added: number; listDeleted: boolean }>(
+        `/shopping-lists/${list.id}/receive`,
+        { method: "POST" }
+      );
+      setNotice(
+        `Added ${r.added} item${r.added === 1 ? "" : "s"} to your pantry${
+          r.listDeleted ? " and finished the list" : ""
+        }.`
+      );
+      setVersion((v) => v + 1);
+    } catch (err) {
+      setError(describeError(err));
+    } finally {
+      setReceiving(null);
+    }
+  }
+
   async function removeList(list: ShoppingList) {
     if (!window.confirm(`Delete "${list.title}"?`)) return;
     setError(null);
+    setNotice(null);
     try {
       await api(`/shopping-lists/${list.id}`, { method: "DELETE" });
       setLists((prev) => prev && prev.filter((l) => l.id !== list.id));
@@ -64,6 +91,11 @@ export default function Shopping() {
       <h2 className="section-title">Shopping lists</h2>
 
       {error && <div className="error">{error}</div>}
+      {notice && (
+        <div className="notice" role="status">
+          {notice} <Link to="/app">View pantry</Link>
+        </div>
+      )}
       {!lists && !error && <p>Loading…</p>}
 
       {lists && lists.length === 0 && (
@@ -127,6 +159,16 @@ export default function Shopping() {
                 </li>
               ))}
             </ul>
+
+            <div className="receive-bar">
+              <button
+                className="btn btn-small"
+                disabled={bought === 0 || receiving === list.id}
+                onClick={() => receive(list)}
+              >
+                {receiving === list.id ? "Adding…" : `Add ${bought} bought to pantry`}
+              </button>
+            </div>
           </section>
         );
       })}

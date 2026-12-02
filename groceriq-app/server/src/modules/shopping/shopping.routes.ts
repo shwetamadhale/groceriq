@@ -5,6 +5,8 @@ import { prisma } from "../../lib/prisma";
 import { AppError } from "../../lib/errors";
 import { validate } from "../../middleware/validate";
 import { mergeMissingIngredients } from "./shopping.utils";
+import { guessCategory } from "../../lib/category";
+
 
 const router = Router();
 
@@ -96,6 +98,47 @@ router.patch("/items/:itemId", validate(checkSchema), async (req, res) => {
     estimatedPrice: updated.estimatedPrice === null ? null : Number(updated.estimatedPrice),
   });
 });
+
+
+
+// Move everything that was ticked into the pantry, and remove it from the list
+router.post("/:id/receive", async (req, res) => {
+  const userId = req.userId as string;
+  const id = req.params.id as string;
+
+  const list = await prisma.shoppingList.findFirst({ where: { id, userId }, include });
+  if (!list) throw new AppError(404, "Shopping list not found");
+
+  const bought = list.items.filter((i) => i.checked);
+  if (bought.length === 0) {
+    throw new AppError(400, "Tick the items you bought first");
+  }
+
+  const ops: Prisma.PrismaPromise<unknown>[] = [
+    prisma.pantryItem.createMany({
+      data: bought.map((i) => ({
+        userId,
+        name: i.name,
+        category: guessCategory(i.name),
+        quantity: i.quantity,
+        unit: i.unit,
+        price: i.estimatedPrice,
+      })),
+    }),
+    prisma.shoppingListItem.deleteMany({ where: { id: { in: bought.map((i) => i.id) } } }),
+  ];
+
+  const listFinished = bought.length === list.items.length;
+  if (listFinished) ops.push(prisma.shoppingList.delete({ where: { id } }));
+
+  // All steps succeed together or none of them do
+  await prisma.$transaction(ops);
+
+  res.json({ added: bought.length, listDeleted: listFinished });
+});
+
+
+
 
 router.delete("/:id", async (req, res) => {
   const userId = req.userId as string;

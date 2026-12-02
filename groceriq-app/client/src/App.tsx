@@ -12,6 +12,8 @@ import Onboarding from "./pages/Onboarding";
 import Dashboard from "./pages/Dashboard";
 import Meals from "./pages/Meals";
 import Shopping from "./pages/Shopping";
+import Insights from "./pages/Insights";
+
 
 export default function App() {
   return (
@@ -31,6 +33,7 @@ export default function App() {
             <Route path="/app" element={<Dashboard />} />
             <Route path="/app/meals" element={<Meals />} />
             <Route path="/app/shopping" element={<Shopping />} />
+            <Route path="/app/insights" element={<Insights />} />
           </Route>
         </Route>
       </Route>

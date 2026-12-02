@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { z } from "zod";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "../../lib/prisma";
 import { AppError } from "../../lib/errors";
@@ -13,8 +14,13 @@ import {
 
 const router = Router();
 
+const consumeSchema = z.object({ outcome: z.enum(["USED", "WASTED"]) });
+
+// Only items that are still in the pantry can be changed
 async function findOwned(id: string, userId: string) {
-  const item = await prisma.pantryItem.findFirst({ where: { id, userId } });
+  const item = await prisma.pantryItem.findFirst({
+    where: { id, userId, state: "ACTIVE" },
+  });
   if (!item) throw new AppError(404, "Item not found");
   return item;
 }
@@ -25,6 +31,7 @@ router.get("/", async (req, res) => {
 
   const where: Prisma.PantryItemWhereInput = {
     userId,
+    state: "ACTIVE",
     ...(category && { category }),
     ...(search && { name: { contains: search, mode: "insensitive" } }),
   };
@@ -62,7 +69,7 @@ router.get("/expiring", async (req, res) => {
   const cutoff = new Date(Date.now() + days * 24 * 60 * 60 * 1000);
 
   const items = await prisma.pantryItem.findMany({
-    where: { userId, expiryDate: { not: null, lte: cutoff } },
+    where: { userId, state: "ACTIVE", expiryDate: { not: null, lte: cutoff } },
     orderBy: { expiryDate: "asc" },
   });
 
@@ -93,6 +100,22 @@ router.patch("/:id", validate(updateItemSchema), async (req, res) => {
   res.json(withExpiry(item));
 });
 
+// Mark an item as eaten/used or thrown away (kept in the database for insights)
+router.post("/:id/consume", validate(consumeSchema), async (req, res) => {
+  const userId = req.userId as string;
+  const id = req.params.id as string;
+
+  await findOwned(id, userId);
+
+  const item = await prisma.pantryItem.update({
+    where: { id },
+    data: { state: req.body.outcome, removedAt: new Date() },
+  });
+
+  res.json(withExpiry(item));
+});
+
+// Real delete, for fixing mistakes such as items added by accident
 router.delete("/:id", async (req, res) => {
   const userId = req.userId as string;
   const id = req.params.id as string;

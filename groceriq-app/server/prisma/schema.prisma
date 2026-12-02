@@ -55,6 +55,13 @@ model Budget {
   @@unique([userId, month])
 }
 
+
+enum ItemState {
+  ACTIVE
+  USED
+  WASTED
+}
+
 model PantryItem {
   id         String    @id @default(cuid())
   userId     String
@@ -65,10 +72,13 @@ model PantryItem {
   unit       String    @default("pcs")
   price      Decimal?  @db.Decimal(10, 2)
   expiryDate DateTime?
+  state      ItemState @default(ACTIVE)
+  removedAt  DateTime?
   createdAt  DateTime  @default(now())
 
-  @@index([userId, expiryDate])
+  @@index([userId, state, expiryDate])
 }
+
 
 model ShoppingList {
   id        String             @id @default(cuid())

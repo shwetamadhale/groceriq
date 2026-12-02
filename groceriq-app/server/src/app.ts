@@ -13,7 +13,7 @@ import { requireAuth } from "./middleware/auth";
 import { errorHandler } from "./middleware/error";
 import savedMealsRoutes from "./modules/saved-meals/saved-meals.routes";
 import shoppingRoutes from "./modules/shopping/shopping.routes";
-
+import insightsRoutes from "./modules/insights/insights.routes";
 
 
 export function createApp() {
@@ -57,6 +57,8 @@ export function createApp() {
   app.use("/api/meals", requireAuth, aiLimiter, mealsRoutes);
   app.use("/api/saved-meals", requireAuth, savedMealsRoutes);
   app.use("/api/shopping-lists", requireAuth, shoppingRoutes);
+  app.use("/api/insights", requireAuth, insightsRoutes);
+
   
   app.use((_req, res) => {
     res.status(404).json({ error: "Not found" });
