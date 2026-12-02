@@ -6,6 +6,9 @@ import { env } from "./config/env";
 import { prisma } from "./lib/prisma";
 import authRoutes from "./modules/auth/auth.routes";
 import { errorHandler } from "./middleware/error";
+import pantryRoutes from "./modules/pantry/pantry.routes";
+import { requireAuth } from "./middleware/auth";
+
 
 export function createApp() {
   const app = express();
@@ -33,7 +36,8 @@ export function createApp() {
   });
 
   app.use("/api/auth", authLimiter, authRoutes);
-
+  app.use("/api/pantry", requireAuth, pantryRoutes);
+  
   app.use((_req, res) => {
     res.status(404).json({ error: "Not found" });
   });
