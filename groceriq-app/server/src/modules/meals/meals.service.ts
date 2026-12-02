@@ -47,7 +47,7 @@ Suggest ${opts.count} ${opts.mealType ?? ""} meals.
 Rules:
 - Prefer ingredients that expire soonest (smallest daysLeft). Never use items with a negative daysLeft, they are expired.
 - NEVER include any ingredient that conflicts with the allergies list or dietaryTags.
-- Match the cuisines and spiceLevel (1 = mild, 5 = very hot) where possible.
+- Interpret dietaryTags strictly. For example, "vegetarian" excludes meat, fish, gelatin and cheeses made with animal rennet (such as traditional parmesan).- Match the cuisines and spiceLevel (1 = mild, 5 = very hot) where possible.
 - Scale servings to householdSize.
 - Use pantry items as much as possible. List anything else under missingIngredients with a realistic estimatedPrice (a plain number in the user's local currency).
 - Keep missingIngredients short.

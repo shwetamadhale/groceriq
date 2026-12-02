@@ -11,6 +11,10 @@ import budgetRoutes from "./modules/budget/budget.routes";
 import mealsRoutes from "./modules/meals/meals.routes";
 import { requireAuth } from "./middleware/auth";
 import { errorHandler } from "./middleware/error";
+import savedMealsRoutes from "./modules/saved-meals/saved-meals.routes";
+import shoppingRoutes from "./modules/shopping/shopping.routes";
+
+
 
 export function createApp() {
   const app = express();
@@ -51,7 +55,9 @@ export function createApp() {
   app.use("/api/preferences", requireAuth, preferencesRoutes);
   app.use("/api/budget", requireAuth, budgetRoutes);
   app.use("/api/meals", requireAuth, aiLimiter, mealsRoutes);
-
+  app.use("/api/saved-meals", requireAuth, savedMealsRoutes);
+  app.use("/api/shopping-lists", requireAuth, shoppingRoutes);
+  
   app.use((_req, res) => {
     res.status(404).json({ error: "Not found" });
   });
