@@ -7,7 +7,8 @@ const schema = z.object({
   PORT: z.coerce.number().default(4000),
   CLIENT_URL: z.string().default("http://localhost:5173"),
   NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
-});
+  GEMINI_API_KEY: z.string().optional(),
+  GEMINI_MODEL: z.string().default("gemini-3.5-flash-lite"),});
 
 const parsed = schema.safeParse(process.env);
 

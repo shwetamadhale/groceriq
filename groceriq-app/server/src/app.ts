@@ -5,10 +5,12 @@ import rateLimit from "express-rate-limit";
 import { env } from "./config/env";
 import { prisma } from "./lib/prisma";
 import authRoutes from "./modules/auth/auth.routes";
-import { errorHandler } from "./middleware/error";
 import pantryRoutes from "./modules/pantry/pantry.routes";
+import preferencesRoutes from "./modules/preferences/preferences.routes";
+import budgetRoutes from "./modules/budget/budget.routes";
+import mealsRoutes from "./modules/meals/meals.routes";
 import { requireAuth } from "./middleware/auth";
-
+import { errorHandler } from "./middleware/error";
 
 export function createApp() {
   const app = express();
@@ -35,9 +37,21 @@ export function createApp() {
     message: { error: "Too many attempts, try again later" },
   });
 
+  const aiLimiter = rateLimit({
+    windowMs: 60 * 60 * 1000,
+    limit: 15,
+    standardHeaders: true,
+    legacyHeaders: false,
+    keyGenerator: (req) => req.userId as string,
+    message: { error: "AI limit reached for this hour, try again later" },
+  });
+
   app.use("/api/auth", authLimiter, authRoutes);
   app.use("/api/pantry", requireAuth, pantryRoutes);
-  
+  app.use("/api/preferences", requireAuth, preferencesRoutes);
+  app.use("/api/budget", requireAuth, budgetRoutes);
+  app.use("/api/meals", requireAuth, aiLimiter, mealsRoutes);
+
   app.use((_req, res) => {
     res.status(404).json({ error: "Not found" });
   });
