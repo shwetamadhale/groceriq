@@ -24,11 +24,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("auth:expired", onExpired);
   }, []);
 
-  const finishLogin = useCallback(async (token: string) => {
-    tokenStore.set(token);
+  const refresh = useCallback(async () => {
     const data = await api<{ user: User }>("/auth/me");
     setUser(data.user);
   }, []);
+
+  const finishLogin = useCallback(
+    async (token: string) => {
+      tokenStore.set(token);
+      await refresh();
+    },
+    [refresh]
+  );
 
   const login = useCallback(
     async (email: string, password: string) => {
@@ -58,8 +65,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<AuthState>(
-    () => ({ user, loading, login, register, logout }),
-    [user, loading, login, register, logout]
+    () => ({ user, loading, login, register, logout, refresh }),
+    [user, loading, login, register, logout, refresh]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

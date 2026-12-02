@@ -1,7 +1,13 @@
 import { Navigate, Route, Routes } from "react-router-dom";
-import { ProtectedRoute, PublicOnlyRoute } from "./components/RouteGuards";
+import {
+  OnboardingOnly,
+  ProtectedRoute,
+  PublicOnlyRoute,
+  RequireOnboarding,
+} from "./components/RouteGuards";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+import Onboarding from "./pages/Onboarding";
 import Dashboard from "./pages/Dashboard";
 
 export default function App() {
@@ -13,7 +19,13 @@ export default function App() {
       </Route>
 
       <Route element={<ProtectedRoute />}>
-        <Route path="/app" element={<Dashboard />} />
+        <Route element={<OnboardingOnly />}>
+          <Route path="/onboarding" element={<Onboarding />} />
+        </Route>
+
+        <Route element={<RequireOnboarding />}>
+          <Route path="/app" element={<Dashboard />} />
+        </Route>
       </Route>
 
       <Route path="*" element={<Navigate to="/app" replace />} />

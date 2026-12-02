@@ -13,6 +13,7 @@ export type AuthState = {
   login: (email: string, password: string) => Promise<void>;
   register: (email: string, password: string, name?: string) => Promise<void>;
   logout: () => void;
+  refresh: () => Promise<void>;
 };
 
 export const AuthContext = createContext<AuthState | null>(null);
