@@ -1,12 +1,16 @@
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
+import rateLimit from "express-rate-limit";
 import { env } from "./config/env";
 import { prisma } from "./lib/prisma";
+import authRoutes from "./modules/auth/auth.routes";
+import { errorHandler } from "./middleware/error";
 
 export function createApp() {
   const app = express();
 
+  app.set("trust proxy", 1);
   app.use(helmet());
   app.use(cors({ origin: env.CLIENT_URL }));
   app.use(express.json());
@@ -19,6 +23,22 @@ export function createApp() {
       res.status(503).json({ status: "error", db: "down" });
     }
   });
+
+  const authLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 30,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { error: "Too many attempts, try again later" },
+  });
+
+  app.use("/api/auth", authLimiter, authRoutes);
+
+  app.use((_req, res) => {
+    res.status(404).json({ error: "Not found" });
+  });
+
+  app.use(errorHandler);
 
   return app;
 }
