@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { api, describeError } from "../api/client";
-import { useAuth } from "../auth/useAuth";
 import { CATEGORIES, type Category, type PantryItem } from "../api/types";
 import { useDebounce } from "../hooks/useDebounce";
 import { usePantry, useExpiring, type SortKey } from "../hooks/usePantry";
@@ -12,7 +11,6 @@ import { titleCase } from "../lib/format";
 type DialogState = { item: PantryItem | null } | null;
 
 export default function Dashboard() {
-  const { user, logout } = useAuth();
 
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState<Category | "">("");
@@ -54,15 +52,7 @@ export default function Dashboard() {
 
   return (
     <>
-      <header className="app-header">
-        <div>
-          <h1>Hi {user?.name ?? "there"}!</h1>
-          <p className="tagline">Here&apos;s what you have right now</p>
-        </div>
-        <button className="btn btn-ghost" onClick={logout}>
-          Log out
-        </button>
-      </header>
+
 
       <main className="app-main">
         {attention.length > 0 && (

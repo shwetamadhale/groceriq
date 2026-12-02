@@ -5,10 +5,13 @@ import {
   PublicOnlyRoute,
   RequireOnboarding,
 } from "./components/RouteGuards";
+import AppLayout from "./components/AppLayout";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Onboarding from "./pages/Onboarding";
 import Dashboard from "./pages/Dashboard";
+import Meals from "./pages/Meals";
+import Shopping from "./pages/Shopping";
 
 export default function App() {
   return (
@@ -24,7 +27,11 @@ export default function App() {
         </Route>
 
         <Route element={<RequireOnboarding />}>
-          <Route path="/app" element={<Dashboard />} />
+          <Route element={<AppLayout />}>
+            <Route path="/app" element={<Dashboard />} />
+            <Route path="/app/meals" element={<Meals />} />
+            <Route path="/app/shopping" element={<Shopping />} />
+          </Route>
         </Route>
       </Route>
 
