@@ -24,7 +24,8 @@ model User {
   passwordHash String
   name         String?
   createdAt    DateTime @default(now())
-
+  isDemo       Boolean  @default(false)
+  
   preferences   Preference?
   budgets       Budget[]
   pantryItems   PantryItem[]

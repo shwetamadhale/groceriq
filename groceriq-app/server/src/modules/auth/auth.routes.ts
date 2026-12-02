@@ -7,6 +7,8 @@ import { AppError } from "../../lib/errors";
 import { validate } from "../../middleware/validate";
 import { requireAuth } from "../../middleware/auth";
 import { registerSchema, loginSchema } from "./auth.schemas";
+import { createDemoUser, deleteExpiredDemoUsers } from "../../lib/demo";
+
 
 const router = Router();
 
@@ -46,6 +48,16 @@ router.post("/login", validate(loginSchema), async (req, res) => {
   });
 });
 
+
+router.post("/demo", async (_req, res) => {
+  // Clean up old demo accounts in the background; a failure here must not block the visitor
+  deleteExpiredDemoUsers().catch((err) => console.error("Demo cleanup failed", err));
+
+  const user = await createDemoUser();
+  res.status(201).json({ token: signToken(user.id), user });
+});
+
+
 router.get("/me", requireAuth, async (req, res) => {
   const userId = req.userId as string;
 
@@ -55,6 +67,7 @@ router.get("/me", requireAuth, async (req, res) => {
       id: true,
       email: true,
       name: true,
+      isDemo: true,
       preferences: { select: { onboardingDone: true } },
     },
   });

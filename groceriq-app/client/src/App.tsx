@@ -6,6 +6,7 @@ import {
   RequireOnboarding,
 } from "./components/RouteGuards";
 import AppLayout from "./components/AppLayout";
+import Landing from "./pages/Landing";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Onboarding from "./pages/Onboarding";
@@ -14,11 +15,11 @@ import Meals from "./pages/Meals";
 import Shopping from "./pages/Shopping";
 import Insights from "./pages/Insights";
 
-
 export default function App() {
   return (
     <Routes>
       <Route element={<PublicOnlyRoute />}>
+        <Route path="/" element={<Landing />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
       </Route>
@@ -38,7 +39,7 @@ export default function App() {
         </Route>
       </Route>
 
-      <Route path="*" element={<Navigate to="/app" replace />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }

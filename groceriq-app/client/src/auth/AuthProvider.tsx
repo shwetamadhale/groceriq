@@ -59,14 +59,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [finishLogin]
   );
 
+  const demo = useCallback(async () => {
+    const { token } = await api<{ token: string }>("/auth/demo", { method: "POST" });
+    await finishLogin(token);
+  }, [finishLogin]);
+
   const logout = useCallback(() => {
     tokenStore.clear();
     setUser(null);
   }, []);
 
   const value = useMemo<AuthState>(
-    () => ({ user, loading, login, register, logout, refresh }),
-    [user, loading, login, register, logout, refresh]
+    () => ({ user, loading, login, register, demo, logout, refresh }),
+    [user, loading, login, register, demo, logout, refresh]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
