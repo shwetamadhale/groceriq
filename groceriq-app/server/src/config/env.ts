@@ -8,7 +8,9 @@ const schema = z.object({
   CLIENT_URL: z.string().default("http://localhost:5173"),
   NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
   GEMINI_API_KEY: z.string().optional(),
-  GEMINI_MODEL: z.string().default("gemini-3.5-flash-lite"),});
+  GEMINI_MODEL: z.string().default("gemini-2.5-flash"),
+  GEMINI_FALLBACK_MODEL: z.string().optional(),
+});
 
 const parsed = schema.safeParse(process.env);
 
