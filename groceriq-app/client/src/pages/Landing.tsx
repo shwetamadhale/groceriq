@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../auth/useAuth";
-import { describeError } from "../api/client";
+import { describeError, warmUpServer } from "../api/client";
 
 const FEATURES = [
   {
@@ -32,6 +32,9 @@ const TECH = ["React", "TypeScript", "Express", "Prisma", "PostgreSQL", "Gemini 
 export default function Landing() {
   const { demo } = useAuth();
   const [loading, setLoading] = useState(false);
+    useEffect(() => {
+    warmUpServer();
+  }, []);
   const [error, setError] = useState<string | null>(null);
 
   async function startDemo() {

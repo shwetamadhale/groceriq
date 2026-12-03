@@ -85,3 +85,16 @@ export function describeError(err: unknown): string {
   }
   return "Something went wrong";
 }
+
+
+
+
+
+
+
+// Wakes the free-tier server (and database) while the visitor is still reading the landing page
+export function warmUpServer() {
+  fetch(`${API_URL}/api/health`).catch(() => {
+    /* best effort, so ignore failures */
+  });
+}
