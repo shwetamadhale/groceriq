@@ -60,11 +60,11 @@ export default function Landing() {
             <em>GrocerIQ</em>
           </p>
           <h1>
-            Save money,
+            Save Money,
             <br />
-            save time,
+            Save Time,
             <br />
-            save food.
+            Save Food.
           </h1>
           <p className="hero-sub">Optimizing your kitchen for less waste and more flavor.</p>
 
