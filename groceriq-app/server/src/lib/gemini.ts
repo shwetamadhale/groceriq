@@ -19,6 +19,7 @@ export async function generateJson(prompt: string): Promise<unknown> {
     (m): m is string => Boolean(m)
   );
   let lastStatus = 0;
+  let blockedByLocation = false;
 
   for (const model of models) {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
@@ -54,11 +55,18 @@ export async function generateJson(prompt: string): Promise<unknown> {
       }
 
       lastStatus = res.status;
-      console.error(`Gemini ${model} error`, res.status, (await res.text()).slice(0, 300));
+      const errorText = (await res.text()).slice(0, 300);
+      console.error(`Gemini ${model} error`, res.status, errorText);
+      if (errorText.includes("location is not supported")) blockedByLocation = true;
+
 
       // Retry the same model only for temporary problems; otherwise move to the next model
       if (!RETRYABLE.has(res.status)) break;
     }
+  }
+
+  if (blockedByLocation) {
+    throw new AppError(503, "AI isn't available from this server's region right now");
   }
 
   if (lastStatus === 429) {
