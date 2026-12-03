@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../auth/useAuth";
 import { describeError, warmUpServer } from "../api/client";
+import Reveal from "../components/Reveal";
+import heroImage from "../assets/hero.jpg";
 
 const FEATURES = [
   {
@@ -32,10 +34,11 @@ const TECH = ["React", "TypeScript", "Express", "Prisma", "PostgreSQL", "Gemini 
 export default function Landing() {
   const { demo } = useAuth();
   const [loading, setLoading] = useState(false);
-    useEffect(() => {
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
     warmUpServer();
   }, []);
-  const [error, setError] = useState<string | null>(null);
 
   async function startDemo() {
     setError(null);
@@ -57,11 +60,11 @@ export default function Landing() {
             <em>GrocerIQ</em>
           </p>
           <h1>
-            Save Money,
+            Save money,
             <br />
-            Save Time,
+            save time,
             <br />
-            Save Food.
+            save food.
           </h1>
           <p className="hero-sub">Optimizing your kitchen for less waste and more flavor.</p>
 
@@ -88,54 +91,61 @@ export default function Landing() {
           </p>
         </div>
 
-        <div className="hero-art" aria-hidden="true">
-          <span>🥦</span>
-          <span>🍅</span>
-          <span>🧀</span>
-          <span>🥑</span>
-          <span>🍋</span>
-          <span>🌶️</span>
+        <div className="hero-media">
+          <img
+            src={heroImage}
+            alt="Fresh vegetables, fruit and prepared meals arranged on a kitchen counter"
+            decoding="async"
+          />
         </div>
       </section>
 
       <section className="features" id="features">
-        <h2>What we provide</h2>
-        <p className="features-sub">Track what you have, easily.</p>
+        <Reveal>
+          <h2>What we provide</h2>
+          <p className="features-sub">Track what you have, easily.</p>
+        </Reveal>
 
         <div className="feature-grid">
-          {FEATURES.map((f) => (
-            <article className="feature-card" key={f.title}>
-              <h3>✓ {f.title}</h3>
-              <ul>
-                {f.points.map((p) => (
-                  <li key={p}>{p}</li>
-                ))}
-              </ul>
-            </article>
+          {FEATURES.map((f, i) => (
+            <Reveal key={f.title} delay={i * 120}>
+              <article className="feature-card">
+                <h3>✓ {f.title}</h3>
+                <ul>
+                  {f.points.map((p) => (
+                    <li key={p}>{p}</li>
+                  ))}
+                </ul>
+              </article>
+            </Reveal>
           ))}
         </div>
       </section>
 
       <section className="cta-band">
-        <h2>Ready to join us?</h2>
-        <p>See it with real-looking data. No sign-up needed.</p>
-        <div className="hero-actions">
-          <button className="btn btn-small btn-yellow" onClick={startDemo} disabled={loading}>
-            {loading ? "Setting up your demo…" : "Try the live demo"}
-          </button>
-          <Link className="btn btn-ghost btn-small btn-light" to="/register">
-            Sign up now
-          </Link>
-        </div>
+        <Reveal>
+          <h2>Ready to join us?</h2>
+          <p>See it with real-looking data. No sign-up needed.</p>
+          <div className="hero-actions">
+            <button className="btn btn-small btn-yellow" onClick={startDemo} disabled={loading}>
+              {loading ? "Setting up your demo…" : "Try the live demo"}
+            </button>
+            <Link className="btn btn-small btn-cream" to="/register">
+              Sign up now
+            </Link>
+          </div>
+        </Reveal>
       </section>
 
       <footer className="landing-footer">
-        <p>Built with {TECH.join(" · ")}</p>
-        <p>
-          <a href="https://github.com/shwetamadhale/groceriq" target="_blank" rel="noreferrer">
-            View the source on GitHub
-          </a>
-        </p>
+        <Reveal>
+          <p>Built with {TECH.join(" · ")}</p>
+          <p>
+            <a href="https://github.com/shwetamadhale/groceriq" target="_blank" rel="noreferrer">
+              View the source on GitHub
+            </a>
+          </p>
+        </Reveal>
       </footer>
     </div>
   );
